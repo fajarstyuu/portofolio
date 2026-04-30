@@ -18,7 +18,7 @@ export default function Home() {
         <ExperienceSection />
         <ProjectsSection />
         <ContactSection />
-        <ContactFormSection />
+        {/* <ContactFormSection /> */}
       </main>
     </>
   );

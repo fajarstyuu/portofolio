@@ -1,13 +1,45 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import type { Project } from "@/app/lib/types";
+
+/* ─── Tech → logo file map ──────────────────────────────────── */
+// Keys are lowercase; values are filenames in /public/logo/
+const TECH_LOGOS: Record<string, string> = {
+    bootstrap: "bootstrap.svg",
+    chroma: "chroma.svg",
+    django: "django.svg",
+    express: "express.svg",
+    fastapi: "fastapi.svg",
+    firebase: "firebase.svg",
+    flutter: "flutter.svg",
+    go: "go.svg",
+    golang: "go.svg",
+    kafka: "kafka.svg",
+    langchain: "langchain.svg",
+    laravel: "laravel.svg",
+    mysql: "mysql.svg",
+    nuxt: "nuxt.svg",
+    "nuxt.js": "nuxt.svg",
+    postgres: "postgre.svg",
+    postgresql: "postgre.svg",
+    postgre: "postgre.svg",
+    python: "python.svg",
+    react: "react.svg",
+    "react.js": "react.svg",
+    tailwind: "tailwind.svg",
+    "tailwind css": "tailwind.svg",
+    tailwindcss: "tailwind.svg",
+    telegram: "telegram.svg",
+};
 
 /* ─── Constants ─────────────────────────────────────────────── */
 const STATUS_COLORS: Record<string, string> = {
     Live: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
-    "In Progress": "text-amber-400 border-amber-400/30 bg-amber-400/10",
+    Ongoing: "text-amber-400 border-amber-400/30 bg-amber-400/10",
     Archived: "text-white/30 border-white/10 bg-white/5",
+    Finished: "text-blue-400 border-blue-400/30 bg-blue-400/10"
 };
 
 /* ─── Component ─────────────────────────────────────────────── */
@@ -40,14 +72,18 @@ export default function ProjectsSection() {
     }, []);
 
     /* ── Derived state ───────────────────────────────────────── */
+    const hasOngoing = projects.some((p) => p.year === null);
+
     const allYears = [
         "All",
-        ...Array.from(new Set(projects.map((p) => String(p.year))))
+        ...Array.from(new Set(projects.filter((p) => p.year !== null).map((p) => String(p.year))))
             .sort((a, b) => Number(b) - Number(a)),
+        ...(hasOngoing ? ["Ongoing"] : []),
     ];
 
     const filtered = projects.filter(
-        (p) => selectedYear === "All" || String(p.year) === selectedYear
+        (p) => selectedYear === "All" || 
+               (selectedYear === "Ongoing" ? p.year === null : String(p.year) === selectedYear)
     );
 
     const safeIndex = Math.min(index, Math.max(filtered.length - 1, 0));
@@ -86,8 +122,8 @@ export default function ProjectsSection() {
                         {error
                             ? `! error: ${error}`
                             : loading
-                            ? "$ loading projects..."
-                            : "$ no projects found."}
+                                ? "$ loading projects..."
+                                : "$ no projects found."}
                     </p>
                 </div>
             </section>
@@ -121,11 +157,10 @@ export default function ProjectsSection() {
                         <button
                             key={yr}
                             onClick={() => setSelectedYear(yr)}
-                            className={`font-mono text-xs px-3 py-1.5 border transition-colors duration-150 ${
-                                selectedYear === yr
-                                    ? "border-white text-white bg-white/10"
-                                    : "border-white/15 text-white/40 hover:border-white/40 hover:text-white/70"
-                            }`}
+                            className={`font-mono text-xs px-3 py-1.5 border transition-colors duration-150 ${selectedYear === yr
+                                ? "border-white text-white bg-white/10"
+                                : "border-white/15 text-white/40 hover:border-white/40 hover:text-white/70"
+                                }`}
                         >
                             {yr}
                         </button>
@@ -136,13 +171,12 @@ export default function ProjectsSection() {
                 <div className="flex flex-col gap-6">
                     {/* Card */}
                     <div
-                        className={`border border-white/15 bg-white/[0.03] backdrop-blur-sm transition-all duration-200 ${
-                            animating
-                                ? direction === "right"
-                                    ? "opacity-0 -translate-x-4"
-                                    : "opacity-0 translate-x-4"
-                                : "opacity-100 translate-x-0"
-                        }`}
+                        className={`border border-white/15 bg-white/[0.03] backdrop-blur-sm transition-all duration-200 ${animating
+                            ? direction === "right"
+                                ? "opacity-0 -translate-x-4"
+                                : "opacity-0 translate-x-4"
+                            : "opacity-100 translate-x-0"
+                            }`}
                     >
                         {/* Card header */}
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 sm:px-7 py-4 border-b border-white/10">
@@ -156,14 +190,13 @@ export default function ProjectsSection() {
                             </div>
                             <div className="flex items-center gap-3 flex-shrink-0">
                                 <span
-                                    className={`font-mono text-[10px] px-2 py-0.5 border ${
-                                        STATUS_COLORS[project.status] ?? "text-white/40 border-white/10"
-                                    }`}
+                                    className={`font-mono text-[10px] px-2 py-0.5 border ${STATUS_COLORS[project.status] ?? "text-white/40 border-white/10"
+                                        }`}
                                 >
                                     {project.status}
                                 </span>
                                 <span className="font-mono text-white/25 text-xs">
-                                    {project.year}
+                                    {project.year ?? "Ongoing"}
                                 </span>
                             </div>
                         </div>
@@ -171,37 +204,68 @@ export default function ProjectsSection() {
                         {/* Card body */}
                         <div className="px-5 sm:px-7 py-5 sm:py-6 space-y-5">
                             {/* Description */}
-                            <p className="font-mono text-sm text-white/60 leading-relaxed max-w-2xl">
+                            <p className="font-mono text-sm text-white/60 leading-relaxed w-full">
                                 {project.description}
                             </p>
 
                             {/* Tech stack */}
                             <div className="flex flex-wrap gap-2">
-                                {project.tech.map((t) => (
-                                    <span
-                                        key={t}
-                                        className="font-mono text-[11px] text-white/50 border border-white/10 px-2 py-0.5 bg-white/5"
-                                    >
-                                        {t}
-                                    </span>
-                                ))}
+                                {project.tech.map((t) => {
+                                    const logo = TECH_LOGOS[t.toLowerCase()];
+                                    return (
+                                        <span
+                                            key={t}
+                                            className="font-mono text-[11px] text-white/50 border border-white/10 px-2 py-0.5 bg-white/5 inline-flex items-center gap-1.5"
+                                        >
+                                            {logo && (
+                                                <Image
+                                                    src={`/logo/${logo}`}
+                                                    alt={t}
+                                                    width={12}
+                                                    height={12}
+                                                    className="opacity-60 shrink-0"
+                                                />
+                                            )}
+                                            {t}
+                                        </span>
+                                    );
+                                })}
                             </div>
 
                             {/* Links */}
                             <div className="flex gap-4 pt-1">
                                 <a
-                                    href={project.link}
-                                    className="font-mono text-xs text-white border border-white/80 px-4 py-2 hover:bg-white hover:text-black transition-all duration-200 inline-flex items-center gap-1.5"
+                                    href={project.link || undefined}
+                                    target={project.link ? "_blank" : undefined}
+                                    rel={project.link ? "noopener noreferrer" : undefined}
+                                    className={`font-mono text-xs border px-4 py-2 inline-flex items-center gap-1.5 transition-all duration-200 ${
+                                        project.link
+                                            ? "text-white border-white/80 hover:bg-white hover:text-black"
+                                            : "text-white/20 border-white/10 cursor-not-allowed pointer-events-none"
+                                    }`}
                                 >
                                     ↗ View Project
                                 </a>
                                 <a
-                                    href={project.repo}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-mono text-xs text-white/40 border border-white/15 px-4 py-2 hover:text-white hover:border-white/50 transition-all duration-200 inline-flex items-center gap-1.5"
+                                    href={project.repo || undefined}
+                                    target={project.repo ? "_blank" : undefined}
+                                    rel={project.repo ? "noopener noreferrer" : undefined}
+                                    className={`group font-mono text-xs border px-4 py-2 inline-flex items-center gap-1.5 transition-all duration-200 ${
+                                        project.repo
+                                            ? "text-white/40 border-white/15 hover:text-white hover:border-white/50"
+                                            : "text-white/20 border-white/10 cursor-not-allowed pointer-events-none"
+                                    }`}
                                 >
-                                    ⌥ Source
+                                    <Image
+                                        src="/logo/github.svg"
+                                        alt="GitHub"
+                                        width={13}
+                                        height={13}
+                                        className={`invert transition-opacity ${
+                                            project.repo ? "opacity-50 group-hover:opacity-100" : "opacity-20"
+                                        }`}
+                                    />
+                                    Source
                                 </a>
                             </div>
                         </div>
@@ -223,11 +287,10 @@ export default function ProjectsSection() {
                                             setAnimating(false);
                                         }, 220);
                                     }}
-                                    className={`transition-all duration-200 rounded-none ${
-                                        i === safeIndex
-                                            ? "w-5 h-0.5 bg-white"
-                                            : "w-2 h-0.5 bg-white/20 hover:bg-white/40"
-                                    }`}
+                                    className={`transition-all duration-200 rounded-none ${i === safeIndex
+                                        ? "w-5 h-0.5 bg-white"
+                                        : "w-2 h-0.5 bg-white/20 hover:bg-white/40"
+                                        }`}
                                 />
                             ))}
                         </div>

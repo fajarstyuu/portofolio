@@ -175,40 +175,14 @@ export default function ExperienceSection() {
                     {/* Card body */}
                     <div className="px-5 sm:px-7 py-5 sm:py-6 space-y-6">
 
-                        {/* Skills */}
-                        <div>
-                            <p className="font-mono text-[10px] text-white/25 tracking-widest uppercase mb-2 select-none">
-                                skills gained
-                            </p>
-                            <div className="flex flex-wrap gap-1.5">
-                                {exp.skills.map((s) => (
-                                    <span
-                                        key={s}
-                                        className="font-mono text-[11px] text-white/55 border border-white/10 px-2 py-0.5 bg-white/5"
-                                    >
-                                        {s}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Description — scrollable when overflows */}
+                        {/* Description */}
                         <div>
                             <p className="font-mono text-[10px] text-white/25 tracking-widest uppercase mb-3 select-none">
                                 what I did
                             </p>
-                            <ul className="space-y-2.5 max-h-52 overflow-y-auto pr-2 scrollbar-thin-custom">
-                                {exp.description.map((line, i) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <span className="font-mono text-white/20 text-xs flex-shrink-0 mt-0.5 select-none">
-                                            {String(i + 1).padStart(2, "0")}.
-                                        </span>
-                                        <p className="font-mono text-sm text-white/60 leading-relaxed">
-                                            {line}
-                                        </p>
-                                    </li>
-                                ))}
-                            </ul>
+                            <p className="font-mono text-sm text-white/60 leading-relaxed max-h-52 overflow-y-auto pr-2 scrollbar-thin-custom">
+                                {exp.description}
+                            </p>
                         </div>
 
                     </div>
